@@ -21,6 +21,7 @@ import { CompanyLogo } from "@/components/ui/CompanyLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { CopyCommand } from "@/components/landing/CopyCommand";
 import { HeroDunes } from "@/components/landing/HeroDunes";
+import { MobileMenu } from "@/components/landing/MobileMenu";
 import { REPO_URL } from "@/data/site";
 import { getLandingData, type LandingRole } from "@/lib/landingQueries";
 import { autoPollIfStale } from "@/lib/poll";
@@ -274,6 +275,14 @@ function DetectionFlow({ roles }: { roles: LandingRole[] }) {
   );
 }
 
+const NAV_LINKS = [
+  { href: "#why", label: "Why RadarX" },
+  { href: "#latest", label: "Latest" },
+  { href: "#features", label: "Features" },
+  { href: "#how", label: "How it works" },
+  { href: "#open-source", label: "Open source" },
+];
+
 const FEATURES = [
   {
     icon: Zap,
@@ -314,7 +323,51 @@ export default async function Landing() {
   const companies = Math.max(d.companies, 100);
 
   return (
-    <div className={`${serif.variable} relative`}>
+    <div className={`${serif.variable} rx-landing relative`}>
+      {/* floating pill nav: fixed, so it stays with you down the whole page */}
+      <header className="fixed inset-x-3 top-4 z-50 mx-auto grid h-14 max-w-[1080px] grid-cols-[1fr_auto] items-center lg:grid-cols-[1fr_auto_1fr] gap-3 rounded-full bg-[#0b0b0c]/85 px-2 text-white shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)] ring-1 ring-white/10 backdrop-blur-xl md:inset-x-6">
+        <Link
+          href="/"
+          aria-label="RadarX home"
+          className="justify-self-start pl-3"
+        >
+          <Brand />
+        </Link>
+        <nav
+          aria-label="Sections"
+          className="hidden items-center text-[13px] text-white/75 lg:flex"
+        >
+          {NAV_LINKS.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              className="rounded-full px-3 py-2 hover:text-white"
+            >
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        {/* below lg the centre nav is hidden: two columns, buttons on the right; lg: three equal-sided columns keep the links centred */}
+        <div className="col-start-2 flex items-center justify-end gap-2 lg:col-start-3">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="RadarX on GitHub"
+            title="RadarX on GitHub"
+            className="hidden size-10 items-center justify-center rounded-full bg-white text-black hover:bg-white/90 sm:flex"
+          >
+            <Github size={17} />
+          </a>
+          <Link
+            href="/dashboard"
+            className="flex h-10 items-center whitespace-nowrap rounded-full bg-white px-5 text-[14px] font-medium text-black hover:bg-white/90"
+          >
+            Open dashboard
+          </Link>
+          <MobileMenu links={NAV_LINKS} repoUrl={REPO_URL} />
+        </div>
+      </header>
       {/* ───────────── hero: flat grey studio, device rising out of black dunes ───────────── */}
       <section
         aria-labelledby="hero-h"
@@ -327,65 +380,8 @@ export default async function Landing() {
         />
 
         <div className="relative mx-auto max-w-[1280px] px-3 pt-4 md:px-6">
-          {/* floating pill nav */}
-          <header className="relative z-30 mx-auto grid h-14 max-w-[1080px] grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full bg-[#0b0b0c] px-2 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)]">
-            <Link href="/" aria-label="RadarX home" className="justify-self-start pl-3">
-              <Brand />
-            </Link>
-            <nav
-              aria-label="Sections"
-              className="hidden items-center text-[13px] text-white/75 lg:flex"
-            >
-              <a
-                href="#why"
-                className="rounded-full px-3 py-2 hover:text-white"
-              >
-                Why RadarX
-              </a>
-              <a
-                href="#latest"
-                className="rounded-full px-3 py-2 hover:text-white"
-              >
-                Latest
-              </a>
-              <a
-                href="#features"
-                className="rounded-full px-3 py-2 hover:text-white"
-              >
-                Features
-              </a>
-              <a
-                href="#how"
-                className="rounded-full px-3 py-2 hover:text-white"
-              >
-                How it works
-              </a>
-              <a
-                href="#open-source"
-                className="rounded-full px-3 py-2 hover:text-white"
-              >
-                Open source
-              </a>
-            </nav>
-            <div className="flex items-center justify-end gap-2">
-              <a
-                href={REPO_URL}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="RadarX on GitHub"
-                title="RadarX on GitHub"
-                className="flex size-10 items-center justify-center rounded-full bg-white text-black hover:bg-white/90"
-              >
-                <Github size={17} />
-              </a>
-              <Link
-                href="/dashboard"
-                className="flex h-10 items-center rounded-full bg-white px-5 text-[14px] font-medium text-black hover:bg-white/90"
-              >
-                Open dashboard
-              </Link>
-            </div>
-          </header>
+          {/* room for the fixed nav */}
+          <div aria-hidden className="h-14" />
 
           {/* headline: fills the first screen and stays pinned while the device scrolls up over it */}
           <div className="rx-hero-copy sticky top-0 z-0 flex min-h-[calc(86svh-72px)] flex-col items-center justify-center pb-4 pt-12 text-center">
@@ -489,7 +485,7 @@ export default async function Landing() {
         {/* ───────────── why ───────────── */}
         <section
           id="why"
-          className="rx-reveal scroll-mt-8 pt-24 md:pt-32"
+          className="rx-reveal pt-24 md:pt-32"
           aria-labelledby="why-h"
         >
           <SectionHead
@@ -686,7 +682,7 @@ export default async function Landing() {
         {/* ───────────── features ───────────── */}
         <section
           id="features"
-          className="rx-reveal mt-28 scroll-mt-8 md:mt-36"
+          className="rx-reveal mt-28 md:mt-36"
           aria-labelledby="features-h"
         >
           <SectionHead
@@ -718,7 +714,7 @@ export default async function Landing() {
         {/* ───────────── how it works ───────────── */}
         <section
           id="how"
-          className="rx-reveal mt-28 scroll-mt-8 md:mt-36"
+          className="rx-reveal mt-28 md:mt-36"
           aria-labelledby="how-h"
         >
           <SectionHead
@@ -774,7 +770,7 @@ export default async function Landing() {
         {/* ───────────── open source ───────────── */}
         <section
           id="open-source"
-          className="rx-reveal mt-28 scroll-mt-8 md:mt-36"
+          className="rx-reveal mt-28 md:mt-36"
           aria-labelledby="oss-h"
         >
           <div className="grid grid-cols-1 gap-10 rounded-[28px] border border-line bg-card p-6 md:p-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:p-16">

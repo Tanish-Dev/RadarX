@@ -254,3 +254,6 @@ html, body { overflow-x: clip; }
     }
   }
 }
+
+/* landing: in-page anchors land below the fixed pill nav */
+:root:has(.rx-landing) { scroll-padding-top: 96px; }
