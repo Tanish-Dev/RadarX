@@ -328,8 +328,8 @@ export default async function Landing() {
 
         <div className="relative mx-auto max-w-[1280px] px-3 pt-4 md:px-6">
           {/* floating pill nav */}
-          <header className="relative z-30 mx-auto flex h-14 max-w-[1080px] items-center justify-between gap-3 rounded-full bg-[#0b0b0c] pl-5 pr-2 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)]">
-            <Link href="/" aria-label="RadarX home">
+          <header className="relative z-30 mx-auto grid h-14 max-w-[1080px] grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full bg-[#0b0b0c] px-2 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)]">
+            <Link href="/" aria-label="RadarX home" className="justify-self-start pl-3">
               <Brand />
             </Link>
             <nav
@@ -367,16 +367,16 @@ export default async function Landing() {
                 Open source
               </a>
             </nav>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-end gap-2">
               <a
                 href={REPO_URL}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="RadarX on GitHub"
-                className="flex h-10 items-center gap-2 rounded-full bg-white px-3.5 text-[14px] text-black hover:bg-white/90 sm:px-4"
+                title="RadarX on GitHub"
+                className="flex size-10 items-center justify-center rounded-full bg-white text-black hover:bg-white/90"
               >
-                <Github size={15} />{" "}
-                <span className="hidden sm:inline">GitHub</span>
+                <Github size={17} />
               </a>
               <Link
                 href="/dashboard"
