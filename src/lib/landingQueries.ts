@@ -27,12 +27,14 @@ export interface LandingData {
   companies: number;
   lastRunAt: number | null;
   latest: LandingRole[];
+  /** busiest boards we watch directly (by open postings) — for the "watching" strip */
+  topCompanies: { name: string; domain: string | null }[];
 }
 
 async function getLandingDataRaw(): Promise<LandingData> {
   const c = await db();
   const now = Date.now();
-  const [counts, companies, lastRun, latest] = await Promise.all([
+  const [counts, companies, lastRun, latest, top] = await Promise.all([
     c.execute({
       sql: `SELECT COUNT(*) AS active,
                    SUM(CASE WHEN ${EARLY} THEN 1 ELSE 0 END) AS early,
@@ -50,6 +52,7 @@ async function getLandingDataRaw(): Promise<LandingData> {
             ORDER BY at DESC LIMIT 60`,
       args: [now - 48 * H],
     }),
+    c.execute(`SELECT name, domain FROM sources WHERE kind != 'aggregate' AND status = 'ok' ORDER BY job_count DESC LIMIT 6`),
   ]);
   const row = counts.rows[0] ?? {};
   // one card per role and at most two per company, so one big employer can't fill the strip
@@ -83,6 +86,7 @@ async function getLandingDataRaw(): Promise<LandingData> {
     companies: Number(companies.rows[0]?.n ?? 0),
     lastRunAt: lastRun.rows[0]?.t == null ? null : Number(lastRun.rows[0].t),
     latest: roles,
+    topCompanies: top.rows.map((r) => ({ name: String(r.name), domain: r.domain ? String(r.domain) : null })),
   };
 }
 
