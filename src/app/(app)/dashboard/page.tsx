@@ -20,6 +20,7 @@ import { getOutages, getServiceStatus, mapOutages } from "@/lib/signalQueries";
 import { getStocks } from "@/lib/stockQueries";
 import { NewsFresh } from "@/components/app/NewsFresh";
 import { StockMini } from "@/components/app/Stocks";
+import { TradingViewQuotes } from "@/components/app/TradingViewWidget";
 import {
   getAttention,
   getHomeKpis,
@@ -201,10 +202,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<Raw
         )}
       </G>
 
-      {/* stock quotes come from a personal-use API plan — shown to the owner only */}
-      {stocks && (
+      {/* owner: Twelve Data quotes (personal-use plan); visitors: TradingView's public embeddable widget */}
+      {stocks ? (
         <G title="Stocks" href="/market#stocks" note={stocks.lastCheck ? `updated ${stocks.lastCheck}` : undefined}>
           <StockMini limit={6} items={stocks.items} configured={stocks.configured} />
+        </G>
+      ) : (
+        <G title="Stocks" href="/market#stocks" note="chips, Big Tech, Indian IT">
+          <TradingViewQuotes height={280} />
         </G>
       )}
 

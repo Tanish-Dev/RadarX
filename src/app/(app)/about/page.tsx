@@ -14,6 +14,7 @@ const SOURCES: { name: string; what: string; href: string; licence: string }[] =
   { name: "IODA (Georgia Tech)", what: "Country-level internet outages", href: "https://ioda.inetintel.cc.gatech.edu", licence: "Free with attribution" },
   { name: "Official status pages", what: "AWS, Google Cloud, Cloudflare, Vercel, Netlify, Supabase, OpenAI, Claude, GitHub, npm, Atlassian, Discord (their public incident feeds)", href: "#", licence: "Public feeds" },
   { name: "Polymarket", what: "Prediction-market odds (read-only public data; RadarX doesn't offer or promote trading)", href: "https://polymarket.com", licence: "Public API" },
+  { name: "TradingView", what: "Stock widgets for visitors (embedded from TradingView)", href: "https://www.tradingview.com", licence: "Free embeddable widgets, with TradingView attribution" },
   { name: "Frankfurter / ECB", what: "Daily reference exchange rates", href: "https://frankfurter.dev", licence: "Free; ECB reference rates" },
   { name: "TeleGeography", what: "Submarine cable map layer", href: "https://www.submarinecablemap.com", licence: "CC BY-NC-SA 4.0" },
   { name: "Natural Earth", what: "Country shapes for the map", href: "https://www.naturalearthdata.com", licence: "Public domain" },
@@ -52,7 +53,7 @@ export default function AboutPage() {
       <section id="privacy" aria-labelledby="privacy-h" className="flex scroll-mt-24 flex-col gap-3">
         <h2 id="privacy-h" className="text-[22px]">Privacy</h2>
         <ul className="flex list-disc flex-col gap-2 pl-5 text-[14px] leading-relaxed text-ink-2">
-          <li><span className="text-ink">No accounts, no analytics, no ads, no third-party trackers.</span></li>
+          <li><span className="text-ink">No accounts, no analytics, no ads.</span> The stock widgets (Home and Market) are embedded from TradingView, which loads them from its own servers and may set its own cookies.</li>
           <li>Roles you star, hide or move through your Pipeline are saved <span className="text-ink">only in your browser</span> (localStorage). Clearing site data removes them.</li>
           <li>Your skills (For You) are kept in a cookie in your browser so the server can rank roles for you. If you paste resume text, it is used once to pick out skills and is <span className="text-ink">not stored</span>.</li>
           <li>The map loads tiles from OpenFreeMap and EOX, and company logos/favicons from their sites or Google&apos;s favicon service — those servers see a normal web request.</li>

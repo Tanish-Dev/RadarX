@@ -15,7 +15,7 @@ pings you on Telegram, and puts it all — plus tech news, world affairs and the
 ![Cost](https://img.shields.io/badge/runs%20on-%E2%82%B90%20free%20tiers-22c55e)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
-**[Run your own](#run-it-locally-free-forever) · [Deploy your own](#deploy-your-own-free)**
+**[Open the live radar →](https://radarx-mocha.vercel.app) · [Run your own](#run-it-locally-free-forever) · [Deploy your own](#deploy-your-own-free)**
 
 <img src="docs/mockup-desktop.jpg" alt="RadarX Live Radar on a desktop monitor" width="100%" />
 

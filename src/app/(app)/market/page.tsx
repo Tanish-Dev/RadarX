@@ -1,4 +1,5 @@
 import { StockCard } from "@/components/app/Stocks";
+import { TradingViewOverview } from "@/components/app/TradingViewWidget";
 import { getStocks } from "@/lib/stockQueries";
 import { getViewer } from "@/lib/viewer";
 import Link from "next/link";
@@ -201,8 +202,8 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
 
       <Section
         id="stocks"
-        title={stocks ? "Stocks & currency" : "Currency"}
-        lead={stocks ? "The companies you're applying to, plus the rupee." : "The rupee against the dollar, for judging stipends abroad."}
+        title="Stocks & currency"
+        lead="The companies you're applying to, plus the rupee."
         aside={stocks ? <span className="text-[12px] text-ink-3">Twelve Data · every {Number(process.env.STOCK_INTERVAL_MIN) || 30} min{stocks.lastCheck ? ` · last check ${stocks.lastCheck}` : ""} · free-plan quotes can lag</span> : undefined}
       >
         {inr && (
@@ -223,6 +224,11 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
               <li>Run <code className="rounded bg-chip px-1.5 py-0.5">npm run worker -- --stocks</code> twice (7 symbols per run to respect the 8/minute limit).</li>
             </ol>
             <p className="text-[12px] text-ink-3">Until then only Apple shows, via Twelve Data&apos;s public demo key.</p>
+          </div>
+        )}
+        {!stocks && (
+          <div className="card p-4">
+            <TradingViewOverview height={520} />
           </div>
         )}
         {stocks && (["AI & chips", "Big Tech", "India"] as const).map((g) => (

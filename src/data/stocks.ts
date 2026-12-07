@@ -11,23 +11,35 @@ export interface Stock {
   name: string;
   domain: string;
   group: "AI & chips" | "Big Tech" | "India";
+  /** TradingView symbol for the public widgets (EXCHANGE:SYMBOL) */
+  tv?: string;
 }
 
 export const WATCHLIST: Stock[] = [
-  { symbol: "NVDA", name: "NVIDIA", domain: "nvidia.com", group: "AI & chips" },
-  { symbol: "AMD", name: "AMD", domain: "amd.com", group: "AI & chips" },
-  { symbol: "TSM", name: "TSMC", domain: "tsmc.com", group: "AI & chips" },
-  { symbol: "AVGO", name: "Broadcom", domain: "broadcom.com", group: "AI & chips" },
-  { symbol: "MSFT", name: "Microsoft", domain: "microsoft.com", group: "Big Tech" },
-  { symbol: "GOOGL", name: "Alphabet", domain: "google.com", group: "Big Tech" },
-  { symbol: "AAPL", name: "Apple", domain: "apple.com", group: "Big Tech" },
-  { symbol: "AMZN", name: "Amazon", domain: "amazon.com", group: "Big Tech" },
-  { symbol: "META", name: "Meta", domain: "meta.com", group: "Big Tech" },
-  { symbol: "INFY", name: "Infosys (ADR)", domain: "infosys.com", group: "India" },
-  { symbol: "WIT", name: "Wipro (ADR)", domain: "wipro.com", group: "India" },
+  { symbol: "NVDA", name: "NVIDIA", domain: "nvidia.com", group: "AI & chips", tv: "NASDAQ:NVDA" },
+  { symbol: "AMD", name: "AMD", domain: "amd.com", group: "AI & chips", tv: "NASDAQ:AMD" },
+  { symbol: "TSM", name: "TSMC", domain: "tsmc.com", group: "AI & chips", tv: "NYSE:TSM" },
+  { symbol: "AVGO", name: "Broadcom", domain: "broadcom.com", group: "AI & chips", tv: "NASDAQ:AVGO" },
+  { symbol: "MSFT", name: "Microsoft", domain: "microsoft.com", group: "Big Tech", tv: "NASDAQ:MSFT" },
+  { symbol: "GOOGL", name: "Alphabet", domain: "google.com", group: "Big Tech", tv: "NASDAQ:GOOGL" },
+  { symbol: "AAPL", name: "Apple", domain: "apple.com", group: "Big Tech", tv: "NASDAQ:AAPL" },
+  { symbol: "AMZN", name: "Amazon", domain: "amazon.com", group: "Big Tech", tv: "NASDAQ:AMZN" },
+  { symbol: "META", name: "Meta", domain: "meta.com", group: "Big Tech", tv: "NASDAQ:META" },
+  { symbol: "INFY", name: "Infosys (ADR)", domain: "infosys.com", group: "India", tv: "NYSE:INFY" },
+  { symbol: "WIT", name: "Wipro (ADR)", domain: "wipro.com", group: "India", tv: "NYSE:WIT" },
   { symbol: "TCS", exchange: "NSE", name: "TCS", domain: "tcs.com", group: "India" },
   { symbol: "HCLTECH", exchange: "NSE", name: "HCLTech", domain: "hcltech.com", group: "India" },
   { symbol: "RELIANCE", exchange: "NSE", name: "Reliance", domain: "ril.com", group: "India" },
 ];
 
 export const stockKey = (s: Pick<Stock, "symbol" | "exchange">) => (s.exchange ? `${s.symbol}:${s.exchange}` : s.symbol);
+
+/**
+ * Extra symbols for the public TradingView widgets only (no Twelve Data credits). NSE listings aren't available in
+ * TradingView's free widgets, so Indian companies there are their US listings.
+ */
+export const TV_EXTRA: Pick<Stock, "name" | "group" | "tv">[] = [
+  { name: "HDFC Bank (ADR)", group: "India", tv: "NYSE:HDB" },
+  { name: "ICICI Bank (ADR)", group: "India", tv: "NYSE:IBN" },
+  { name: "MakeMyTrip", group: "India", tv: "NASDAQ:MMYT" },
+];

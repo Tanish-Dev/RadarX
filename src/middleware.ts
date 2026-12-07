@@ -21,7 +21,7 @@ export function buildCsp(nonce: string, dev: boolean) {
     `connect-src 'self' ${MAP_HOSTS}${dev ? " ws: wss:" : ""}`,
     `worker-src 'self' blob:`,
     `child-src 'self' blob:`,
-    `frame-src 'none'`,
+    `frame-src https://www.tradingview-widget.com https://s.tradingview.com`, // public stock widgets only
     `frame-ancestors 'none'`,
     `object-src 'none'`,
     `base-uri 'self'`,
