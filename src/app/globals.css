@@ -236,9 +236,10 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes rx-rise {
-      from { opacity: 0.5; transform: translateY(8%) scale(0.92); }
+      from { transform: scale(0.92); }
     }
     .rx-rise {
+      transform-origin: 50% 0;
       animation: rx-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;

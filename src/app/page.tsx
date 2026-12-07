@@ -388,7 +388,7 @@ export default async function Landing() {
           </header>
 
           {/* headline: fills the first screen and stays pinned while the device scrolls up over it */}
-          <div className="rx-hero-copy sticky top-0 z-0 flex min-h-[calc(100svh-72px)] flex-col items-center justify-center pb-[6vh] pt-10 text-center">
+          <div className="rx-hero-copy sticky top-0 z-0 flex min-h-[calc(86svh-72px)] flex-col items-center justify-center pb-4 pt-12 text-center">
             <p className="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] text-white/85">
               <span
                 className={`size-1.5 rounded-full ${fresh ? "rx-pulse bg-[#34c759]" : "bg-[#ff9f43]"}`}
