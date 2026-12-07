@@ -13,6 +13,7 @@ import { logAlert, sendTestAlert } from "@/alerts/dispatch";
 import { telegramJob } from "@/alerts/format";
 import { canonicalSkill } from "@/lib/skills";
 import { db, kvGet, kvSet } from "@/lib/db";
+import { claimPoll, dispatchConfigured, dispatchWorker, lastPollAt } from "@/lib/poll";
 import type { JobFilters } from "@/lib/filters";
 import { rescoreAll } from "@/lib/jobs";
 import { companyKey } from "@/lib/normalize";
@@ -90,7 +91,7 @@ export async function login(_prev: { error?: string } | null, form: FormData): P
 export async function logout(): Promise<void> {
   (await cookies()).delete(OWNER_COOKIE);
   refreshAll();
-  redirect("/");
+  redirect("/dashboard");
 }
 
 // ── Visitor: skills from pasted text (nothing is stored server-side) ────────
@@ -222,12 +223,6 @@ let polling: Promise<unknown> | null = null;
 const POLL_GAP_MS = 5 * 60_000;
 const OWNER_POLL_GAP_MS = 60_000;
 
-async function lastPollAt(): Promise<number> {
-  const c = await db();
-  const r = await c.execute(`SELECT MAX(started_at) AS t FROM runs`);
-  return Math.max(Number(r.rows[0]?.t ?? 0), (await kvGet<number>("poll_requested_at")) ?? 0);
-}
-
 /** "Check now": triggers the worker (GitHub Actions when hosted, in-process locally). */
 export async function pollNow(): Promise<Result> {
   // public on purpose — guarded by the shared cooldown + per-IP limit below, and it takes no input
@@ -236,23 +231,16 @@ export async function pollNow(): Promise<Result> {
   if (!owner && (!rateLimit(`poll:${ip}`, 4, 10 * 60_000).ok || !rateLimit("poll:*", 200, 10 * 60_000).ok)) return { ok: false, error: "Slow down — try again in a few minutes." };
   const gap = owner ? OWNER_POLL_GAP_MS : POLL_GAP_MS;
   const since = Date.now() - (await lastPollAt());
-  if (since < gap) {
-    const wait = Math.ceil((gap - since) / 60_000);
+  if (since < gap || !(await claimPoll(gap))) {
+    const wait = Math.max(1, Math.ceil((gap - since) / 60_000));
     return { ok: true, message: `Checked ${Math.max(0, Math.round(since / 60_000))} min ago — next check available in ${wait} min` };
   }
-  await kvSet("poll_requested_at", Date.now());
   if (process.env.VERCEL) {
     // hosted: the worker lives in GitHub Actions — trigger a run (fine-grained token with Actions: write)
-    const token = process.env.GH_DISPATCH_TOKEN, repo = process.env.GH_REPO;
-    if (!token || !repo) return { ok: true, message: "Sources are checked automatically every 5 minutes" };
-    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/worker.yml/dispatches`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-      body: JSON.stringify({ ref: "main" }),
-    });
-    if (r.status === 204) return { ok: true, message: "Checking every source now — new roles appear in ~2 minutes" };
-    console.error("workflow dispatch failed", r.status);
-    return { ok: false, error: owner ? `GitHub returned ${r.status}` : "Couldn't start a check — sources are still checked every 5 minutes" };
+    if (!dispatchConfigured()) return { ok: true, message: "Sources are checked automatically every few minutes" };
+    const status = await dispatchWorker().catch(() => 0);
+    if (status === 204) return { ok: true, message: "Checking every source now — new roles appear in ~4 minutes" };
+    return { ok: false, error: owner ? `GitHub returned ${status || "no response"}` : "Couldn't start a check — sources are still checked automatically" };
   }
   if (polling) return { ok: true, message: "A check is already running" };
   const { runOnce } = await import("@/worker/run");

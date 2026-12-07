@@ -67,7 +67,7 @@ function HomeComposition() {
               <User size={20} />
             </span>
           </div>
-          <PillNav activeHref="/" />
+          <PillNav activeHref="/dashboard" />
           <IconButton tone="solid" size={48} label="Recent alerts" dot>
             <Bell size={18} />
           </IconButton>

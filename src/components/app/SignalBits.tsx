@@ -44,7 +44,7 @@ export function OutageList({ outages, limit = 10, empty = "No country-level outa
           <span aria-hidden className="text-[20px] leading-none">{o.flag}</span>
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 text-[14px]">
-              <Link href={`/?country=${o.iso}`} scroll={false} className="truncate hover:underline">{o.name}</Link>
+              <Link href={`/dashboard?country=${o.iso}`} scroll={false} className="truncate hover:underline">{o.name}</Link>
               {o.ongoing && <span className="flex shrink-0 items-center gap-1 rounded-full bg-chip px-1.5 text-[10px] text-ink"><span className="block size-1.5 rounded-full rx-pulse" style={{ background: LEVEL[o.level].dot }} />ongoing</span>}
             </p>
             <p className="truncate text-[12px] text-ink-2">{o.signals.map(signalLabel).join(", ")} · {o.ongoing ? `for ${o.hours}h` : `${o.hours}h, ended ${o.endedAgo}`}</p>

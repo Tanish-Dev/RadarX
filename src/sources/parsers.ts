@@ -276,3 +276,29 @@ export function parseUnstop(data: any): RawJob[] {
     };
   });
 }
+
+/**
+ * Himalayas remote-jobs API (https://himalayas.app/api). Terms: Apply must use the API's applicationLink, and the
+ * jobs are shown credited to Himalayas (source name + the link goes to the Himalayas listing).
+ */
+export function parseHimalayas(data: any): RawJob[] {
+  return must(data?.jobs, "himalayas").map((j: any) => {
+    const countries: string[] = (j.locationRestrictions ?? []).map(String);
+    const shown = countries.includes("India") ? ["India", ...countries.filter((c) => c !== "India")] : countries;
+    const where = shown.length ? `${shown.slice(0, 3).join(" / ")}${shown.length > 3 ? ` +${shown.length - 3}` : ""}` : "Worldwide";
+    const seniority: string[] = (j.seniority ?? []).map(String);
+    const entryOnly = seniority.length > 0 && seniority.every((x) => /entry/i.test(x));
+    return {
+      externalId: String(j.guid ?? j.applicationLink).replace(/^https:\/\/himalayas\.app\/companies\//, ""),
+      title: String(j.title ?? "").trim(),
+      company: String(j.companyName ?? "").trim() || "Unknown",
+      location: `Remote (${where})`,
+      url: String(j.applicationLink ?? j.guid ?? ""),
+      description: clip(htmlToText(String(j.description ?? j.excerpt ?? ""))),
+      postedAt: toMs(typeof j.pubDate === "number" ? j.pubDate * 1000 : j.pubDate),
+      category: /intern/i.test(String(j.employmentType ?? "")) ? "internship" : entryOnly ? "fresher" : undefined,
+      deadline: typeof j.expiryDate === "number" ? j.expiryDate * 1000 : null,
+      logo: j.companyLogo || null,
+    };
+  });
+}

@@ -649,7 +649,7 @@ async function getClosingSoonRaw(days = 7, limit = 5): Promise<{ items: ClosingI
     daysLeft: left(Number(x.deadline)),
     score: x.score == null ? null : Number(x.score),
     stipend: x.stipend == null ? null : String(x.stipend),
-    href: `/?job=${encodeURIComponent(String(x.id))}`,
+    href: `/dashboard?job=${encodeURIComponent(String(x.id))}`,
   }));
   const progs: ClosingItem[] = programs
     .filter((v) => v.deadline && v.deadline > now && v.deadline <= now + days * D)

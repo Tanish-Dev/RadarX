@@ -210,3 +210,22 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .rx-page, .rx-skel, .rx-sweep, .rx-blip { animation: none !important; }
 }
+
+/* ── Landing ─────────────────────────────────────────────────────────────── */
+/* hero radar blips: fade in one after another, then stay */
+@keyframes rx-landing-blip { from { opacity: 0; scale: 0.85; } }
+.rx-landing-blip { animation: rx-landing-blip 0.6s cubic-bezier(.2,.8,.2,1) backwards; }
+/* sections ease in as they scroll into view — decorative, so browsers without view timelines just show them */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes rx-reveal { from { opacity: 0; translate: 0 24px; } }
+    .rx-reveal {
+      animation: rx-reveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx-landing-blip { animation: none !important; }
+}

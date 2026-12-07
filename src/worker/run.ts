@@ -27,6 +27,8 @@ export interface SourceResult {
   seededNow: boolean;
   ms: number;
   error?: string;
+  /** not fetched this run: rate-limit cooldown or the source's minimum interval */
+  skipped?: string;
 }
 
 export interface RunSummary {
@@ -55,6 +57,29 @@ const SEARCH_INACTIVE_AFTER_MS = 3 * 24 * HOUR;
  * slice from being alerted as "new".
  */
 export const FRESH_WINDOW_MS = (Number(process.env.FRESH_WINDOW_HOURS) || 72) * HOUR;
+
+/**
+ * Sources that sit a run out, in one kv row: after HTTP 429 (back off 15 min, doubling up to 12 h — hammering a
+ * board that asked us to slow down only gets RadarX blocked for longer) and between polls of slow aggregates.
+ * A skipped source is neither fetched nor struck, so its stored roles stay active.
+ */
+type Cooldowns = Record<string, { until: number; n: number; why: "429" | "interval" }>;
+const COOLDOWN_KEY = "source_cooldown";
+const BACKOFF_BASE_MS = 15 * 60_000;
+const BACKOFF_MAX_MS = 12 * HOUR;
+/** Aggregates whose terms (or data) don't call for a 5-minute poll. */
+const MIN_INTERVAL_MS: Partial<Record<string, number>> = { himalayas: 60 * 60_000 };
+
+export function nextCooldown(prev: Cooldowns[string] | undefined, result: Pick<SourceResult, "ok" | "error" | "ats">, now: number): Cooldowns[string] | undefined {
+  if (!result.ok && result.error === "HTTP 429") {
+    const n = (prev?.why === "429" ? prev.n : 0) + 1;
+    return { until: now + Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** (n - 1)), n, why: "429" };
+  }
+  const every = MIN_INTERVAL_MS[result.ats];
+  if (result.ok && every) return { until: now + every, n: 0, why: "interval" };
+  if (!result.ok && prev?.why === "429") return prev; // other error while backing off: keep the backoff
+  return undefined;
+}
 
 function errMsg(e: unknown): string {
   if (e instanceof HttpError) return `HTTP ${e.status}`;
@@ -362,8 +387,34 @@ export async function runOnce(opts: { only?: string[] } = {}): Promise<RunSummar
   let sources = (await loadSources()).filter((s) => s.config);
   if (opts.only?.length) sources = sources.filter((s) => opts.only!.some((k) => s.key.includes(k) || s.config!.ats === k));
 
+  const cooldowns = (await kvGet<Cooldowns>(COOLDOWN_KEY)) ?? {};
+  const waiting = (s: SourceRow) => !opts.only?.length && (cooldowns[s.key]?.until ?? 0) > startedAt;
   const limit = pLimit(Number(process.env.POLL_CONCURRENCY) || 8);
-  const results = await Promise.all(sources.map((s) => limit(() => runSource(s, startedAt))));
+  const results = await Promise.all(
+    sources.map((s) =>
+      waiting(s)
+        ? Promise.resolve<SourceResult>({
+            key: s.key, name: s.name, ats: s.config!.ats, ok: true, fetched: 0, newJobs: 0, seededNow: false, ms: 0,
+            skipped: cooldowns[s.key].why === "429" ? `rate-limited, retry ${new Date(cooldowns[s.key].until).toISOString().slice(11, 16)} UTC` : "interval",
+          })
+        : limit(() => runSource(s, startedAt)),
+    ),
+  );
+  let cooldownChanged = false;
+  for (const r of results) {
+    if (r.skipped) continue;
+    const next = nextCooldown(cooldowns[r.key], r, startedAt);
+    if (JSON.stringify(next) !== JSON.stringify(cooldowns[r.key])) {
+      if (next) cooldowns[r.key] = next;
+      else delete cooldowns[r.key];
+      cooldownChanged = true;
+    }
+    if (next?.why === "429") {
+      const c2 = await db();
+      await c2.execute({ sql: `UPDATE sources SET last_error=? WHERE key=?`, args: [`HTTP 429 — rate-limited, backing off ${Math.round((next.until - startedAt) / 60_000)} min`, r.key] });
+    }
+  }
+  if (cooldownChanged) await kvSet(COOLDOWN_KEY, cooldowns);
 
   await linkAggregateDuplicates();
   // the backlog query scans; every 3 h is plenty (new postings are enriched as they arrive)
@@ -390,6 +441,7 @@ export async function runOnce(opts: { only?: string[] } = {}): Promise<RunSummar
   const finishedAt = Date.now();
   const newJobs = results.reduce((n, r) => n + r.newJobs, 0);
   const errors = results.filter((r) => !r.ok).length;
+  // sources_ok counts only sources actually polled; skipped ones are neither ok nor errors
   await c.execute({
     sql: `UPDATE runs SET finished_at=?, new_jobs=?, alerted=?, errors=?, sources_ok=?, summary=? WHERE id=?`,
     args: [
@@ -397,7 +449,7 @@ export async function runOnce(opts: { only?: string[] } = {}): Promise<RunSummar
       newJobs,
       alerts.sent + alerts.overflow,
       errors,
-      results.length - errors,
+      results.filter((r) => r.ok && !r.skipped).length,
       JSON.stringify({ discovered: disc.resolved.length, unresolved: disc.unresolved.length, alerts }),
       runId,
     ],

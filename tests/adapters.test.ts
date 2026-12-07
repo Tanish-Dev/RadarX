@@ -160,6 +160,23 @@ describe("atsIdFromUrl", () => {
   });
 });
 
+describe("himalayas", () => {
+  it("parses remote jobs, keeps the Himalayas apply link, India first in the location", () => {
+    const jobs = P.parseHimalayas(fx("himalayas"));
+    expectValid(jobs, 6);
+    for (const j of jobs) expect(j.url).toMatch(/^https:\/\/himalayas\.app\//); // terms: apply via applicationLink
+    expect(jobs[0].location).toBe("Remote (Worldwide)");
+    expect(jobs[1].location).toBe("Remote (India)");
+    expect(jobs[3].category).toBe("internship");
+    expect(jobs[2].category).toBe("fresher");
+    expect(jobs[0].category).toBeUndefined(); // "Mid-level, Entry-level" isn't entry-only
+    expect(jobs[1].deadline).toBeGreaterThan(Date.UTC(2026, 0, 1));
+  });
+  it("throws on an unexpected shape", () => {
+    expect(() => P.parseHimalayas({ error: "nope" })).toThrow(/himalayas/);
+  });
+});
+
 describe("unstop", () => {
   it("parses internships with stipend, deadline and India location", () => {
     const jobs = P.parseUnstop(fx("unstop"));

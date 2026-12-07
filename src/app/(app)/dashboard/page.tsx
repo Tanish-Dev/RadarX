@@ -175,7 +175,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Raw
         </p>
         <div className="flex flex-col gap-1.5">
           {owner && attention.topMatch && (
-            <AlertRow dense severity="good" title={`${attention.matchCount} new ≥80% match${attention.matchCount === 1 ? "" : "es"}`} meta={`${attention.topMatch.title} · ${attention.topMatch.company}`} href={`/?job=${encodeURIComponent(attention.topMatch.id)}`} />
+            <AlertRow dense severity="good" title={`${attention.matchCount} new ≥80% match${attention.matchCount === 1 ? "" : "es"}`} meta={`${attention.topMatch.title} · ${attention.topMatch.company}`} href={`/dashboard?job=${encodeURIComponent(attention.topMatch.id)}`} />
           )}
           {owner && attention.failing.slice(0, 2).map((s) => (
             <AlertRow dense key={s.name} severity="critical" title={`${s.name} is failing`} meta={s.error} href="/settings#sources" />
@@ -192,7 +192,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Raw
               <Globe2 size={12} /> World signals
             </p>
             <div className="flex flex-col gap-1.5">
-              {indiaOutage && <AlertRow dense severity="critical" title="Internet disruption in India" meta={`${indiaOutage.level} · ${indiaOutage.hours}h · IODA`} href="/?country=IN" />}
+              {indiaOutage && <AlertRow dense severity="critical" title="Internet disruption in India" meta={`${indiaOutage.level} · ${indiaOutage.hours}h · IODA`} href="/dashboard?country=IN" />}
               {incidents.slice(0, 2).map((sv) => (
                 <AlertRow dense key={sv.id} severity="warning" title={`${sv.name} incident`} meta={sv.open[0]?.title ?? "see status page"} href="#world" />
               ))}

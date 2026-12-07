@@ -206,7 +206,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
         aside={stocks ? <span className="text-[12px] text-ink-3">Twelve Data · every {Number(process.env.STOCK_INTERVAL_MIN) || 30} min{stocks.lastCheck ? ` · last check ${stocks.lastCheck}` : ""} · free-plan quotes can lag</span> : undefined}
       >
         {inr && (
-          <Link href="/#world" className="card rx-lift mb-4 flex items-center justify-between gap-4 p-5">
+          <Link href="/dashboard#world" className="card rx-lift mb-4 flex items-center justify-between gap-4 p-5">
             <div>
               <p className="text-[13px] text-ink-2">USD → INR (ECB)</p>
               <p className="num mt-1 text-[32px] font-light leading-none tracking-[-0.04em]">₹{inr.toFixed(2)}</p>

@@ -1,4 +1,5 @@
-import { fetchJson } from "../lib/http";
+import pLimit from "p-limit";
+import { fetchJson, HttpError, type FetchOpts } from "../lib/http";
 import * as P from "./parsers";
 import type { FetchContext, FetchOutcome, RawJob, SourceConfig } from "./types";
 
@@ -16,7 +17,7 @@ async function workdayIndiaFacet(url: string, ctx: FetchContext): Promise<Record
   if (cached && Date.now() - cached.at < 7 * 86_400_000) return cached.facets;
   let facets: Record<string, string[]> | null = null;
   try {
-    const { data } = await fetchJson<any>(url, { method: "POST", body: { appliedFacets: {}, limit: 1, offset: 0, searchText: "" }, retries: 1 });
+    const { data } = await workdayFetch<any>(url, { method: "POST", body: { appliedFacets: {}, limit: 1, offset: 0, searchText: "" }, retries: 0 });
     outer: for (const f of data?.facets ?? []) {
       const flat = (f.values ?? []).flatMap((v: any) => (v.values ? v.values.map((x: any) => ({ ...x, param: v.facetParameter ?? f.facetParameter })) : [{ ...v, param: f.facetParameter }]));
       for (const v of flat) {
@@ -26,7 +27,8 @@ async function workdayIndiaFacet(url: string, ctx: FetchContext): Promise<Record
         }
       }
     }
-  } catch {
+  } catch (e) {
+    if (e instanceof HttpError && e.status === 429) throw e; // rate-limited: don't cache "no facet" for a week
     /* no facet → global queries only */
   }
   await ctx.cacheSet?.("wd-india", { at: Date.now(), facets });
@@ -34,6 +36,26 @@ async function workdayIndiaFacet(url: string, ctx: FetchContext): Promise<Record
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Workday tenants share one front end that answers bursts with HTTP 429 — firing every tenant's queries at once
+ * (10 queries × 2 pages each, 8 tenants in parallel) got 20+ big employers blocked on every run. So every Workday
+ * request in the process (search, India facet, job detail) goes through one gate: a few in flight, a short pause
+ * after each, and a single retry.
+ */
+const WORKDAY_CONCURRENCY = Number(process.env.WORKDAY_CONCURRENCY) || 2;
+const WORKDAY_GAP_MS = 500;
+const workdayGate = pLimit(WORKDAY_CONCURRENCY);
+function workdayFetch<T>(url: string, opts: FetchOpts): Promise<{ data: T | null }> {
+  return workdayGate(async () => {
+    try {
+      return await fetchJson<T>(url, { retries: 1, ...opts });
+    } finally {
+      await sleep(WORKDAY_GAP_MS);
+    }
+  });
+}
+const is429 = (e: unknown) => e instanceof HttpError && e.status === 429;
 
 const uniq = (jobs: RawJob[]) => {
   const seen = new Set<string>();
@@ -53,8 +75,15 @@ async function multiQuery(
   if (opts.sequentialDelayMs != null) {
     results = [];
     for (const q of queries) {
-      results.push(await run(q).then((value) => ({ status: "fulfilled" as const, value }), (reason) => ({ status: "rejected" as const, reason })));
-      await sleep(opts.sequentialDelayMs);
+      const r = await run(q).then((value) => ({ status: "fulfilled" as const, value }), (reason) => ({ status: "rejected" as const, reason }));
+      results.push(r);
+      // a 429 means "back off": the remaining queries would only dig the hole deeper. Keep what we have,
+      // or fail the source so the run puts it on cooldown.
+      if (r.status === "rejected" && is429(r.reason)) {
+        if (!results.some((x) => x.status === "fulfilled")) throw r.reason;
+        break;
+      }
+      if (opts.sequentialDelayMs) await sleep(opts.sequentialDelayMs);
     }
   } else {
     results = await Promise.allSettled(queries.map(run));
@@ -63,6 +92,20 @@ async function multiQuery(
   if (!ok.length) throw (results[0] as PromiseRejectedResult).reason;
   return uniq(ok.flatMap((r) => r.value));
 }
+
+/** Himalayas searches: [query string, pages of 20]. */
+const HIMALAYAS_QUERIES: [string, number][] = [
+  ["country=India&seniority=Entry-level", 3],
+  ["country=India&employment_type=Intern", 2],
+  ["employment_type=Intern&q=software", 2],
+  ["employment_type=Intern&q=data", 1],
+  ["seniority=Entry-level&q=software%20engineer", 2],
+  ["seniority=Entry-level&q=machine%20learning", 1],
+  ["country=India&q=developer", 2],
+];
+
+/** Early-career queries get a second Workday page. */
+const WORKDAY_DEEP = new Set(["intern", "graduate"]);
 
 /** Eightfold rate-limits bursts (HTTP 429), so its requests go one at a time. */
 const EIGHTFOLD_DELAY_MS = 1200;
@@ -97,22 +140,27 @@ export async function fetchSource(cfg: SourceConfig, ctx: FetchContext): Promise
     case "workday": {
       const url = `https://${cfg.host}/wday/cxs/${cfg.tenant}/${cfg.site}/jobs`;
       const india = await workdayIndiaFacet(url, ctx);
-      // global queries + the same early-career queries restricted to India, so Indian
-      // roles aren't crowded out of the relevance-ranked top 40
-      const queries = [...SEARCH_QUERIES.map((q) => ({ q, facets: {} })), ...(india ? INDIA_QUERIES.map((q) => ({ q, facets: india })) : [])];
-      const jobs = await multiQuery(queries.map((x) => JSON.stringify(x)), async (key) => {
-        const { q, facets } = JSON.parse(key) as { q: string; facets: Record<string, string[]> };
-        const out: RawJob[] = [];
-        for (const offset of [0, 20]) {
-          const { data } = await fetchJson<any>(url, {
-            method: "POST",
-            body: { appliedFacets: facets, limit: 20, offset, searchText: q },
-          });
-          out.push(...P.parseWorkday(data, company, cfg.host, cfg.site, now));
-          if ((data?.total ?? 0) <= offset + 20) break;
-        }
-        return out;
-      });
+      // global queries + the same early-career queries restricted to India, so Indian roles aren't crowded out of
+      // the relevance-ranked results. A second page only for the early-career queries (Workday caps a page at 20).
+      const queries = [
+        ...SEARCH_QUERIES.map((q) => ({ q, facets: {}, pages: WORKDAY_DEEP.has(q) ? 2 : 1 })),
+        ...(india ? INDIA_QUERIES.map((q) => ({ q, facets: india, pages: 1 })) : []),
+      ];
+      const jobs = await multiQuery(
+        queries.map((x) => JSON.stringify(x)),
+        async (key) => {
+          const { q, facets, pages } = JSON.parse(key) as { q: string; facets: Record<string, string[]>; pages: number };
+          const out: RawJob[] = [];
+          for (let page = 0; page < pages; page++) {
+            const offset = page * 20;
+            const { data } = await workdayFetch<any>(url, { method: "POST", body: { appliedFacets: facets, limit: 20, offset, searchText: q } });
+            out.push(...P.parseWorkday(data, company, cfg.host, cfg.site, now));
+            if ((data?.total ?? 0) <= offset + 20) break;
+          }
+          return out;
+        },
+        { sequentialDelayMs: 0 }, // one tenant at a time through its queries; the gate spaces requests
+      );
       return { jobs };
     }
     case "eightfold": {
@@ -180,6 +228,31 @@ export async function fetchSource(cfg: SourceConfig, ctx: FetchContext): Promise
       }
       return { jobs: uniq(jobs) };
     }
+    case "himalayas": {
+      // search pages are 20 jobs each; the run polls this source at most hourly (MIN_INTERVAL_MS in run.ts)
+      const jobs: RawJob[] = [];
+      let ok = 0;
+      let lastErr: unknown;
+      for (const [query, pages] of HIMALAYAS_QUERIES) {
+        for (let page = 1; page <= pages; page++) {
+          try {
+            const { data } = await fetchJson<any>(`https://himalayas.app/jobs/api/search?${query}&page=${page}`, { retries: 1, timeoutMs: 30_000 });
+            const got = P.parseHimalayas(data);
+            jobs.push(...got);
+            ok++;
+            if (got.length < 20) break;
+          } catch (e) {
+            lastErr = e;
+            if (e instanceof HttpError && e.status === 429) throw e;
+            break;
+          } finally {
+            await sleep(1000);
+          }
+        }
+      }
+      if (!ok) throw lastErr ?? new Error("himalayas: no results");
+      return { jobs: uniq(jobs) };
+    }
     case "simplify": {
       const url = `https://raw.githubusercontent.com/${cfg.repo}/${cfg.branch ?? "dev"}/.github/scripts/listings.json`;
       const etag = await ctx.getEtag?.();
@@ -201,7 +274,7 @@ export async function fetchDetail(cfg: SourceConfig, job: { externalId: string; 
     const prefix = `/${cfg.site}`;
     if (!pathname.startsWith(prefix + "/")) return null;
     const path = pathname.slice(prefix.length);
-    const { data } = await fetchJson(`https://${cfg.host}/wday/cxs/${cfg.tenant}/${cfg.site}${path}`, { retries: 1 });
+    const { data } = await workdayFetch(`https://${cfg.host}/wday/cxs/${cfg.tenant}/${cfg.site}${path}`, { retries: 0 });
     return P.parseWorkdayDetail(data);
   }
   if (cfg.ats === "smartrecruiters") {

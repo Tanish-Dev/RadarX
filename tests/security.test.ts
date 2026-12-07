@@ -57,11 +57,11 @@ describe("owner session", () => {
 describe("post-login redirect", () => {
   it("only allows same-site relative paths", () => {
     expect(safeNext("/settings")).toBe("/settings");
-    expect(safeNext("//evil.example")).toBe("/");
-    expect(safeNext("/\\evil.example")).toBe("/");
-    expect(safeNext("https://evil.example")).toBe("/");
-    expect(safeNext("javascript:alert(1)")).toBe("/");
-    expect(safeNext(undefined)).toBe("/");
+    expect(safeNext("//evil.example")).toBe("/dashboard");
+    expect(safeNext("/\\evil.example")).toBe("/dashboard");
+    expect(safeNext("https://evil.example")).toBe("/dashboard");
+    expect(safeNext("javascript:alert(1)")).toBe("/dashboard");
+    expect(safeNext(undefined)).toBe("/dashboard");
   });
 });
 
@@ -89,6 +89,14 @@ describe("middleware", () => {
     expect((await middleware(req("/settings", `${OWNER_COOKIE}=forged.value`))).status).toBe(307);
     const s = (await createSession())!;
     expect((await middleware(req("/settings", `${OWNER_COOKIE}=${s}`))).status).toBe(200);
+  });
+
+  it("redirects old dashboard links on / to /dashboard, keeps the landing page otherwise", async () => {
+    const old = await middleware(req("/?job=stripe%3A123&country=IN"));
+    expect(old.status).toBe(308);
+    expect(old.headers.get("location")).toBe("https://radarx.example/dashboard?job=stripe%3A123&country=IN");
+    expect((await middleware(req("/"))).status).toBe(200);
+    expect((await middleware(req("/?utm_source=x"))).status).toBe(200);
   });
 
   it("dev CSP allows eval + websockets only in development", () => {

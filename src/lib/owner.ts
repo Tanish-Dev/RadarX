@@ -77,5 +77,5 @@ export async function passwordMatches(input: string): Promise<boolean> {
 /** Only same-site relative paths survive as a post-login redirect ("//evil.com" and "/\\evil" are rejected). */
 export function safeNext(next: unknown): string {
   const s = typeof next === "string" ? next : "";
-  return /^\/(?![\/\\])[^\s]*$/.test(s) && s.length < 300 ? s : "/";
+  return /^\/(?![\/\\])[^\s]*$/.test(s) && s.length < 300 ? s : "/dashboard";
 }

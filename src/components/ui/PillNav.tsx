@@ -5,7 +5,7 @@ import { Briefcase, FlaskConical, Home, KanbanSquare, LineChart, Newspaper, Spar
 import { cn } from "./primitives";
 
 export const NAV: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/", label: "Live Radar", icon: Home },
+  { href: "/dashboard", label: "Live Radar", icon: Home },
   { href: "/feed", label: "Feed", icon: Briefcase },
   { href: "/for-you", label: "For You", icon: Sparkles },
   { href: "/research", label: "Research", icon: FlaskConical },

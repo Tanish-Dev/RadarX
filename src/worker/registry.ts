@@ -19,9 +19,13 @@ export interface SourceRow {
   last_discovery: number | null;
   last_ok?: number | null;
   job_count?: number | null;
+  last_error?: string | null;
 }
 
 const WEEK = 7 * 86_400_000;
+const DAY = 86_400_000;
+/** An auto-discovered board that now answers 404 has moved (e.g. Greenhouse → Ashby): discover it again. */
+const boardGone = (s: Pick<SourceRow, "status" | "last_error">) => s.status === "error" && /^HTTP 404\b/.test(s.last_error ?? "");
 
 export function sourceKeyFor(c: Pick<Company, "name">) {
   return slugify(c.name);
@@ -76,7 +80,7 @@ export async function syncRegistry(): Promise<void> {
 
 export async function loadSources(): Promise<SourceRow[]> {
   const c = await db();
-  const r = await c.execute(`SELECT key, name, kind, grp, domain, config, status, seeded, last_discovery, last_ok, job_count FROM sources ORDER BY name`);
+  const r = await c.execute(`SELECT key, name, kind, grp, domain, config, status, seeded, last_discovery, last_ok, job_count, last_error FROM sources ORDER BY name`);
   return r.rows.map((row) => ({
     key: String(row.key),
     name: String(row.name),
@@ -89,6 +93,7 @@ export async function loadSources(): Promise<SourceRow[]> {
     last_discovery: row.last_discovery == null ? null : Number(row.last_discovery),
     last_ok: row.last_ok == null ? null : Number(row.last_ok),
     job_count: row.job_count == null ? null : Number(row.job_count),
+    last_error: row.last_error == null ? null : String(row.last_error),
   }));
 }
 
@@ -99,7 +104,7 @@ export interface DiscoveryReport {
 
 /**
  * Discover the ATS for `auto` companies with no config: never tried, or
- * unresolved and last tried > 1 week ago (or `force`).
+ * unresolved and last tried > 1 week ago (or `force`), or whose board started answering 404 (daily).
  */
 export async function runDiscovery(opts: { force?: boolean; all?: boolean; now?: number } = {}): Promise<DiscoveryReport> {
   const now = opts.now ?? Date.now();
@@ -107,7 +112,9 @@ export async function runDiscovery(opts: { force?: boolean; all?: boolean; now?:
   const sources = (await loadSources()).filter(
     (s) =>
       s.kind === "auto" &&
-      (opts.all || (!s.config && (opts.force || s.last_discovery == null || now - s.last_discovery > WEEK))),
+      (opts.all ||
+        (!s.config && (opts.force || s.last_discovery == null || now - s.last_discovery > WEEK)) ||
+        (boardGone(s) && (s.last_discovery == null || now - s.last_discovery > DAY))),
   );
   const slugsByKey = new Map(
     COMPANIES.filter((co) => co.source.ats === "auto").map((co) => [sourceKeyFor(co), (co.source as { slugs: string[] }).slugs]),
@@ -120,7 +127,7 @@ export async function runDiscovery(opts: { force?: boolean; all?: boolean; now?:
         const { config, count, candidates } = await discoverAts(s.name, slugsByKey.get(s.key) ?? []);
         if (config) report.resolved.push({ name: s.name, config, count, candidates });
         else report.unresolved.push(s.name);
-        if (!config && s.config) {
+        if (!config && s.config && !boardGone(s)) {
           // re-discovery failed (often a timeout) but we already have a working board — keep it
           await c.execute({ sql: `UPDATE sources SET last_discovery = ? WHERE key = ?`, args: [now, s.key] });
           return;

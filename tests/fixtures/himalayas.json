@@ -1,0 +1,274 @@
+{
+ "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+ "updatedAt": 1796648596,
+ "offset": 0,
+ "limit": 20,
+ "totalCount": 775,
+ "jobs": [
+  {
+   "title": "Fan Chat Specialist — Creator Subscription Platforms (18+)",
+   "excerpt": "We’re hiring Fan Chat Specialists to chat with subscribers on behalf of creators on subscription platforms such as OnlyFans.",
+   "companyName": "VBuzz Marketing",
+   "companySlug": "vbuzz-marketing",
+   "companyLogo": "https://cdn-images.himalayas.app/m9limnnqqmc8uweye82i8u6yztwu",
+   "employmentType": "Full Time",
+   "minSalary": 1200,
+   "maxSalary": 5000,
+   "salaryPeriod": "monthly",
+   "seniority": [
+    "Mid-level",
+    "Entry-level"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5,
+    -9,
+    -8,
+    -7,
+    -6,
+    -5,
+    -4,
+    -3.5,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    3.5,
+    4,
+    4.5,
+    5,
+    5.5,
+    5.75,
+    6,
+    6.5,
+    7,
+    8,
+    8.75,
+    9,
+    9.5,
+    10,
+    10.5,
+    11,
+    12,
+    12.75,
+    13,
+    14
+   ],
+   "categories": [
+    "Chat-Support-Specialist",
+    "Chat-Support-Agent",
+    "Chat-Support-Associate",
+    "Chat-and-Text-Support-Specialist",
+    "Chat-Support-Representative",
+    "Live-Chat-Support-Agent",
+    "Live-Chat-Specialist",
+    "Digital-Support-Specialist",
+    "Social-Media-Customer-Support-Specialist",
+    "Customer-Service",
+    "Customer-Support-Specialist",
+    "Customer-Support-Agent"
+   ],
+   "parentCategories": [
+    "Customer Service"
+   ],
+   "description": "<p>We’re hiring Fan Chat Specialists to chat with subscribers on behalf of creators on subscription platforms such as OnlyFans. Some creators post adult (18+) content, so you must be 18 or over and comfortable working with it.</p><p>Responsibilities</p><p>Chat with subscribers on behalf of creators during your shift</p><p>Welcome new members and keep conversations useful and engaging</p><p>Answer questions, promote paid content and encourage renewals</p><p>Hit quality and performance targets set by the team</p><p>Compensation</p><p>$2/hour + 5–10% commission</p><p>Retention bonuses when member",
+   "pubDate": 1796167736,
+   "expiryDate": 1798095360,
+   "applicationLink": "https://himalayas.app/companies/vbuzz-marketing/jobs/chat-support-specialist-digital-media-brands?utm_source=api",
+   "guid": "https://himalayas.app/companies/vbuzz-marketing/jobs/chat-support-specialist-digital-media-brands"
+  },
+  {
+   "title": "Salesforce Weekend Administrator",
+   "excerpt": "About Tort Experts At Tort Experts, we are redefining the landscape of performance marketing in the legal sector.",
+   "companyName": "Tort Experts",
+   "companySlug": "tort-experts",
+   "companyLogo": "https://cdn-images.himalayas.app/9339kt47emkt8uefrcfe1uhpm3s0",
+   "employmentType": "Contractor",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Entry-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "India"
+   ],
+   "timezoneRestrictions": [
+    5.5
+   ],
+   "categories": [
+    "Salesforce-Administrator",
+    "CRM-Administrator",
+    "Platform-Administrator",
+    "Salesforce-Support-Specialist"
+   ],
+   "parentCategories": [
+    "Developer"
+   ],
+   "description": "<div>\n<p><b><strong>About <a href=\"https://himalayas.app/companies/tort-experts\">Tort Experts</a></strong></b></p>\n<p>At <a href=\"https://himalayas.app/companies/tort-experts\">Tort Experts</a>, we are redefining the landscape of performance marketing in the legal sector. Our mission is to democratize access to information for individuals who have been injured, connecting them with law firms that can truly advocate for their rights and achieve successful outcomes. As an innovative, vertically integrated legal case acquisition marketing company, we leverage cutting-edge technology, data-driven i",
+   "pubDate": 1796648596,
+   "expiryDate": 1801832596,
+   "applicationLink": "https://himalayas.app/companies/tort-experts/jobs/salesforce-weekend-administrator?utm_source=api",
+   "guid": "https://himalayas.app/companies/tort-experts/jobs/salesforce-weekend-administrator"
+  },
+  {
+   "title": "Business Analyst",
+   "excerpt": "This is a remote position.  About thinkbridge thinkbridge builds the business systems growing companies run on: ERP replacements, connected systems, AI agents inside real workflows and modernized legacy software.",
+   "companyName": "thinkbridge",
+   "companySlug": "thinkbridge",
+   "companyLogo": "https://cdn-images.himalayas.app/4q2ly51ndiqbc3rrcbmii9gg4kbi",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Entry-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "India"
+   ],
+   "timezoneRestrictions": [
+    5.5
+   ],
+   "categories": [
+    "Business-Analyst",
+    "Operations-Analyst",
+    "Requirements-Analyst",
+    "Business-Intelligence-Analyst"
+   ],
+   "parentCategories": [
+    "Data Science",
+    "Operations"
+   ],
+   "description": "<h3>This is a remote position.</h3><div>About <b>think</b>bridge   <div>\n<b>think</b>bridge builds the business systems growing companies run on: ERP replacements, connected systems, AI agents inside real workflows and modernized legacy software. We have built custom software for growing companies for more than 12 years.  <div>Today we deliver every system with thinkOne, our method that pairs our experts with our agentic engineering and delivery platform. The platform writes much of the code. Our people understand the client's business, work out the right solution and take it to production. A ",
+   "pubDate": 1796643380,
+   "expiryDate": 1801827379,
+   "applicationLink": "https://himalayas.app/companies/thinkbridge/jobs/business-analyst?utm_source=api",
+   "guid": "https://himalayas.app/companies/thinkbridge/jobs/business-analyst"
+  },
+  {
+   "title": "Panel Helpdesk Trainee (Voice)",
+   "excerpt": "About the Company: We're a team of innovators, strategists, and problem-solvers dedicated to helping our clients connect human answers to business questions with a culture that values collaboration, creativity, and personal growth.",
+   "companyName": "Sago",
+   "companySlug": "sago",
+   "companyLogo": "https://cdn-images.himalayas.app/z3fx1gqbbskvj8k6zw2j42k45hog",
+   "employmentType": "Intern",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Entry-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "India"
+   ],
+   "timezoneRestrictions": [
+    5.5
+   ],
+   "categories": [
+    "Customer-Service",
+    "Customer-Support-Representative",
+    "Service-Desk-Analyst",
+    "Market-Research-Support"
+   ],
+   "parentCategories": [
+    "Customer Service"
+   ],
+   "description": "<h3>About the Company:</h3><p>We're a team of innovators, strategists, and problem-solvers dedicated to helping our clients connect human answers to business questions with a culture that values collaboration, creativity, and personal growth.</p><p>We are SAGO. Passionate and inspired thinkers, who celebrate our wins. Vibrant Leaders who empower our colleagues and innovate the Market Research industry. Curious learners, constantly finding new ways to transform. Bold thinkers and doers who don’t do status-quo. Authentic team members who show up to work every day being ourselves, are never afrai",
+   "pubDate": 1796631814,
+   "expiryDate": 1801815814,
+   "applicationLink": "https://himalayas.app/companies/sago/jobs/panel-helpdesk-trainee-voice-8884545269?utm_source=api",
+   "guid": "https://himalayas.app/companies/sago/jobs/panel-helpdesk-trainee-voice-8884545269"
+  },
+  {
+   "title": "Bengali Ads Quality Rater",
+   "excerpt": "Welo Data is an award-winning localization and data transformation company.",
+   "companyName": "Welocalize",
+   "companySlug": "welocalize",
+   "companyLogo": "https://cdn-images.himalayas.app/mgs6a3lgzst6biuk1ro30100pkwv",
+   "employmentType": "Part Time",
+   "minSalary": 2,
+   "maxSalary": 2,
+   "salaryPeriod": "hourly",
+   "seniority": [
+    "Entry-level"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "India"
+   ],
+   "timezoneRestrictions": [
+    5.5
+   ],
+   "categories": [
+    "Ads-Quality-Rater",
+    "Ad-Quality-Rater",
+    "Ads-Rater",
+    "Ads-Quality-Reviewer",
+    "Ad-Quality-Reviewer",
+    "Ad-Rater",
+    "Ad-Quality-Evaluator",
+    "Ads-Quality-Assessor",
+    "AI-Evaluator"
+   ],
+   "parentCategories": [
+    "Data Science"
+   ],
+   "description": "<p><strong>Welo Data</strong> is an award-winning localization and data transformation company. We run one of the world’s largest Ads Rating Programs and we want you to join!</p><p><strong>As an <em>Ads Quality Rater</em>, you will review and grade internet advertisements to help shape how ads are delivered to the end users.</strong> In other words, you’ll tell the AI program how good or bad its advertisement suggestions are based on the user’s keywords.</p><p>You will review ads in both <strong>English </strong>and <strong>Bengali</strong></p><h3>This role is great for people who:</h3><p>- Su",
+   "pubDate": 1796623877,
+   "expiryDate": 1799215871,
+   "applicationLink": "https://himalayas.app/companies/welocalize/jobs/bengali-ads-quality-rater?utm_source=api",
+   "guid": "https://himalayas.app/companies/welocalize/jobs/bengali-ads-quality-rater"
+  },
+  {
+   "title": "Urdu Ads Quality Rater",
+   "excerpt": "Welo Data is an award-winning localization and data transformation company.",
+   "companyName": "Welocalize",
+   "companySlug": "welocalize",
+   "companyLogo": "https://cdn-images.himalayas.app/mgs6a3lgzst6biuk1ro30100pkwv",
+   "employmentType": "Part Time",
+   "minSalary": 2,
+   "maxSalary": 2,
+   "salaryPeriod": "hourly",
+   "seniority": [
+    "Entry-level"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [
+    "India"
+   ],
+   "timezoneRestrictions": [
+    5.5
+   ],
+   "categories": [
+    "Ads-Quality-Rater",
+    "Ad-Quality-Rater",
+    "Ad-Quality-Reviewer",
+    "Ads-Rater",
+    "Ads-Quality-Reviewer",
+    "Ad-Rater",
+    "Ad-Quality-Evaluator",
+    "Ads-Quality-Assessor",
+    "Internet-Ads-Quality-Evaluator",
+    "AI-Evaluator"
+   ],
+   "parentCategories": [
+    "Data Science"
+   ],
+   "description": "<p><strong>Welo Data</strong> is an award-winning localization and data transformation company. We run one of the world’s largest Ads Rating Programs and we want you to join!</p><p><strong>As an <em>Ads Quality Rater</em>, you will review and grade internet advertisements to help shape how ads are delivered to the end users.</strong> In other words, you’ll tell the AI program how good or bad its advertisement suggestions are based on the user’s keywords.</p><p>You will review ads in both <strong>English </strong>and <strong>Urdu</strong></p><h3>This role is great for people who:</h3><p>- Surf ",
+   "pubDate": 1796623761,
+   "expiryDate": 1799215758,
+   "applicationLink": "https://himalayas.app/companies/welocalize/jobs/urdu-ads-quality-rater-5140711569?utm_source=api",
+   "guid": "https://himalayas.app/companies/welocalize/jobs/urdu-ads-quality-rater-5140711569"
+  }
+ ]
+}

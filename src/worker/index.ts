@@ -37,18 +37,19 @@ function printSummary(s: RunSummary) {
   const rows = [...s.results].sort((a, b) => Number(a.ok) - Number(b.ok) || b.newJobs - a.newJobs || a.name.localeCompare(b.name));
   console.log("\n" + c.bold(pad("SOURCE", 30) + pad("ATS", 16) + "STATUS".padEnd(10) + "JOBS".padStart(7) + "NEW".padStart(7) + "TIME".padStart(8)));
   for (const r of rows) {
-    const status = r.ok ? (r.unchanged ? c.dim("304    ") : r.seededNow ? c.yellow("seeded ") : c.green("ok     ")) : c.red("FAIL   ");
+    const status = r.skipped ? c.dim("wait   ") : r.ok ? (r.unchanged ? c.dim("304    ") : r.seededNow ? c.yellow("seeded ") : c.green("ok     ")) : c.red("FAIL   ");
     console.log(
       pad(r.name, 30) + pad(r.ats, 16) + status.padEnd(19) +
         String(r.unchanged ? "–" : r.fetched).padStart(7) + String(r.newJobs || "").padStart(7) +
-        `${(r.ms / 1000).toFixed(1)}s`.padStart(8) + (r.error ? "  " + c.red(r.error) : ""),
+        `${(r.ms / 1000).toFixed(1)}s`.padStart(8) + (r.error ? "  " + c.red(r.error) : r.skipped && r.skipped !== "interval" ? "  " + c.dim(r.skipped) : ""),
     );
   }
-  const ok = s.results.filter((r) => r.ok).length;
+  const waited = s.results.filter((r) => r.skipped).length;
+  const ok = s.results.filter((r) => r.ok).length - waited;
   const fetched = s.results.reduce((n, r) => n + r.fetched, 0);
   console.log(
     `\n${c.bold("Run finished")} in ${((s.finishedAt - s.startedAt) / 1000).toFixed(1)}s — ` +
-      `${c.green(`${ok} ok`)}, ${s.results.length - ok ? c.red(`${s.results.length - ok} failed`) : "0 failed"}, ` +
+      `${c.green(`${ok} ok`)}, ${s.results.length - ok - waited ? c.red(`${s.results.length - ok - waited} failed`) : "0 failed"}${waited ? c.dim(`, ${waited} waiting (cooldown/interval)`) : ""}, ` +
       `${fetched} postings fetched, ${c.bold(String(s.newJobs))} new (alertable)` +
       (s.discovered || s.unresolved ? `, discovery: ${s.discovered} resolved / ${s.unresolved} unresolved` : ""),
   );

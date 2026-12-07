@@ -226,10 +226,10 @@ async function ensureCables(map: maplibregl.Map, on: boolean) {
 /** Open a country's briefing as a slide-over on Home (`?country=IN`), keeping Home's other params. */
 export function countryHref(iso: string) {
   const here = new URL(window.location.href);
-  const p = here.pathname === "/" ? new URLSearchParams(here.search) : new URLSearchParams();
+  const p = here.pathname === "/dashboard" ? new URLSearchParams(here.search) : new URLSearchParams();
   p.delete("job");
   p.set("country", iso.toUpperCase());
-  return `/?${p}`;
+  return `/dashboard?${p}`;
 }
 
 /**

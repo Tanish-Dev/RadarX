@@ -32,7 +32,9 @@ export type SourceConfig =
   /** GitHub repo like "SimplifyJobs/Summer2027-Internships" */
   | { ats: "simplify"; repo: string; branch?: string }
   /** Unstop public API (robots.txt allows /api/public/*) — mostly India */
-  | { ats: "unstop"; kind: "internships" | "jobs" };
+  | { ats: "unstop"; kind: "internships" | "jobs" }
+  /** Himalayas public remote-jobs API — searches for entry-level / intern roles and roles open to India */
+  | { ats: "himalayas" };
 
 export type AtsKind = SourceConfig["ats"];
 

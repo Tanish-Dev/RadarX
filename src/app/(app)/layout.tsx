@@ -11,6 +11,8 @@ import { ago } from "@/lib/time";
 import { isOwner } from "@/lib/viewer";
 import { ViewerProvider } from "@/components/app/viewer";
 import { Sparkles } from "lucide-react";
+import { after } from "next/server";
+import { autoPollIfStale } from "@/lib/poll";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,7 @@ async function TopBar({ owner }: { owner: boolean }) {
   return (
     <header className="relative z-30 flex items-center justify-between gap-3">
       <div className="flex items-center gap-6">
-        <Link href="/" className="shrink-0">
+        <Link href="/dashboard" className="shrink-0">
           <Logo />
         </Link>
         <PillNav />
@@ -48,6 +50,7 @@ async function TopBar({ owner }: { owner: boolean }) {
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const owner = await isOwner();
+  after(autoPollIfStale); // data older than 15 min → start a worker run (after the response; shared cooldown)
   return (
     <ViewerProvider owner={owner}>
     <ToastProvider>

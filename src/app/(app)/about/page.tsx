@@ -7,6 +7,7 @@ const SOURCES: { name: string; what: string; href: string; licence: string }[] =
   { name: "Company career sites", what: "Greenhouse, Lever, Ashby, SmartRecruiters, Workday, Eightfold, Oracle and Amazon job boards — the public job listings companies publish", href: "#", licence: "Public listings; every role links to the employer's own page" },
   { name: "SimplifyJobs on GitHub", what: "Community-maintained internship & new-grad lists", href: "https://github.com/SimplifyJobs", licence: "Public repositories" },
   { name: "Unstop", what: "Indian internships and jobs (public API)", href: "https://unstop.com", licence: "Public API; links back to Unstop" },
+  { name: "Himalayas", what: "Remote jobs — entry-level, internships and roles open to India (public API)", href: "https://himalayas.app", licence: "Himalayas API terms; apply links go to Himalayas" },
   { name: "News feeds", what: `${FEEDS.length} public RSS/Atom feeds (tech + world). Only the headline and a short summary are shown; every story links to the publisher`, href: "#", licence: "Publisher RSS feeds" },
   { name: "USGS", what: "Earthquakes M4.5+", href: "https://earthquake.usgs.gov", licence: "Public domain (US Government)" },
   { name: "NASA EONET", what: "Storms, wildfires, volcanoes, floods", href: "https://eonet.gsfc.nasa.gov", licence: "Public domain (NASA)" },

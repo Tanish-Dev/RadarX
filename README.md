@@ -5,7 +5,7 @@
 # RadarX
 
 **Internships, new-grad and research roles — the moment they're posted.**
-Polls ~330 company career sites and public job APIs every 5 minutes, ranks every role against your resume,
+Watches ~480 company career sites and public job APIs every few minutes, ranks every role against your resume,
 pings you on Telegram, and puts it all — plus tech news, world affairs and the stocks that move hiring — on a live map.
 
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs)
@@ -13,6 +13,9 @@ pings you on Telegram, and puts it all — plus tech news, world affairs and the
 ![libSQL / Turso](https://img.shields.io/badge/libSQL-Turso-4ff8d2?logo=turso&logoColor=black)
 ![MapLibre](https://img.shields.io/badge/MapLibre-GL-396cb2)
 ![Cost](https://img.shields.io/badge/runs%20on-%E2%82%B90%20free%20tiers-22c55e)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+**[Run your own](#run-it-locally-free-forever) · [Deploy your own](#deploy-your-own-free)**
 
 <img src="docs/mockup-desktop.jpg" alt="RadarX Live Radar on a desktop monitor" width="100%" />
 
@@ -22,7 +25,7 @@ pings you on Telegram, and puts it all — plus tech news, world affairs and the
 
 ## Why
 
-Good internships fill within hours of posting. Aggregators show them days later. RadarX goes **straight to the source** — each company's own applicant-tracking system (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Eightfold, Oracle, Amazon) plus public feeds — and tells you within minutes, with a match score that says whether it's worth your evening.
+Good internships fill within hours of posting. Aggregators show them days later. RadarX goes **straight to the source** — each company's own applicant-tracking system (Greenhouse, Lever, Ashby, Workday, SmartRecruiters, Eightfold, Oracle, Amazon) plus public feeds (SimplifyJobs, Unstop, Himalayas) — and tells you within minutes, with a match score that says whether it's worth your evening.
 
 India gets equal footing: Indian companies, India-filtered searches on global boards, Unstop, and **government & research programs** (ISRO, DRDO, IIT/IISc fellowships…) watched for page changes.
 
@@ -58,7 +61,7 @@ India gets equal footing: Indian companies, India-filtered searches on global bo
 
 | | |
 |---|---|
-| ⚡ **Speed from source** | ~330 companies across 8 ATS types + SimplifyJobs + Unstop, polled every 5 min with ETags, backoff and polite rate limits |
+| ⚡ **Speed from source** | ~480 companies across 8 ATS types + SimplifyJobs, Unstop and Himalayas (remote), polled every few minutes with ETags, backoff, per-source cooldowns after HTTP 429, and polite rate limits |
 | 🎯 **Resume match 0–100** | Upload a PDF → ~190-skill taxonomy → every role scored on skills, title, level and region |
 | 📣 **Alerts** | Telegram (and Discord) with rules: levels, regions, min score, quiet hours (IST), top-N + summary, dedupe across sources |
 | 🇮🇳 **India first-class** | Indian companies, India facets on Workday/Eightfold/Amazon, Unstop (stipends + deadlines), 32 research programs with a page-change watcher |
@@ -73,12 +76,12 @@ India gets equal footing: Indian companies, India-filtered searches on global bo
 flowchart LR
   subgraph Sources["Public sources"]
     ATS["Company ATS APIs<br/>Greenhouse · Lever · Ashby · Workday<br/>SmartRecruiters · Eightfold · Oracle · Amazon"]
-    AGG["SimplifyJobs · Unstop"]
+    AGG["SimplifyJobs · Unstop · Himalayas"]
     RSS["22 news RSS feeds"]
     PROG["Program pages<br/>ISRO · DRDO · IITs …"]
     TD["Twelve Data (stocks)"]
   end
-  subgraph Worker["Worker — GitHub Actions, every 5 min"]
+  subgraph Worker["Worker — GitHub Actions, every few min"]
     F["fetch + parse"] --> D["diff vs per-source seen-state<br/>(writes only what changed)"]
     D --> C["classify · score vs resume"]
     C --> A["alert rules → dedupe → quiet hours"]
@@ -94,7 +97,7 @@ The worker keeps a compact **seen-state per source** (id → fingerprint, last s
 ## Run it locally (free, forever)
 
 ```bash
-git clone https://github.com/<you>/RadarX && cd RadarX
+git clone https://github.com/Tanish-Dev/RadarX && cd RadarX
 npm install
 cp .env.example .env.local        # everything is optional for a first run
 npm run worker -- --once          # first poll: stores everything silently (no alert flood)
@@ -121,7 +124,9 @@ Keep it fresh with `npm run worker -- --loop` (polls every 5 min).
 
 </details>
 
-## Deploy for ₹0 (Turso + Vercel + GitHub Actions)
+## Deploy your own (free)
+
+Turso + Vercel + GitHub Actions, ₹0.
 
 1. **Database — [Turso](https://turso.tech)** (free: 5 GB, 500 M rows read, 10 M rows written / month)
    ```bash
@@ -130,11 +135,12 @@ Keep it fresh with `npm run worker -- --loop` (polls every 5 min).
    ```
 2. **Worker — GitHub Actions.** Push this repo (public repos aren't billed for Actions minutes), then add repository **secrets**:
    `DATABASE_URL`, `DATABASE_AUTH_TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and optionally `DISCORD_WEBHOOK_URL`, `TWELVEDATA_API_KEY`.
-   [`.github/workflows/worker.yml`](.github/workflows/worker.yml) runs every 5 minutes, never overlaps itself, and re-enables itself weekly (GitHub pauses idle scheduled workflows after 60 days).
-3. **Dashboard — [Vercel](https://vercel.com)** (Hobby: personal, non-commercial). Import the repo, set `DATABASE_URL` + `DATABASE_AUTH_TOKEN`, **`OWNER_PASSWORD`** (long random value) and `SITE_URL`. The site is public and read-only for visitors (their stars, pipeline and skills stay in their own browser); only the owner, signed in at `/login`, can change settings, sources or alerts. Without `OWNER_PASSWORD` a hosted deployment has no owner at all. `DASHBOARD_URL` adds "Open in RadarX" buttons to alerts. Optional: `GH_DISPATCH_TOKEN` + `GH_REPO` make the **Poll now** button start a worker run.
+   [`.github/workflows/worker.yml`](.github/workflows/worker.yml) asks for a run every 5 minutes, never overlaps itself, and re-enables itself weekly (GitHub pauses idle scheduled workflows after 60 days).
+3. **Dashboard — [Vercel](https://vercel.com)** (Hobby: personal, non-commercial). Import the repo, set `DATABASE_URL` + `DATABASE_AUTH_TOKEN`, **`OWNER_PASSWORD`** (long random value) and `SITE_URL`. The site is public and read-only for visitors (their stars, pipeline and skills stay in their own browser); only the owner, signed in at `/login`, can change settings, sources or alerts. Without `OWNER_PASSWORD` a hosted deployment has no owner at all. `DASHBOARD_URL` adds "Open in RadarX" buttons to alerts. Set `GH_DISPATCH_TOKEN` (fine-grained token on this repo, *Actions: read & write*) + `GH_REPO` so the site can start worker runs: the **Check now** button, and automatically whenever someone opens the site and the data is more than 15 minutes old.
+4. **Keep it on schedule — free external cron.** GitHub treats `*/5` schedules as best-effort; on the free runner pool RadarX's scheduled runs were starting only every ~6 hours. Set a long random `CRON_SECRET` on Vercel, then create a job at [cron-job.org](https://cron-job.org) (free) that calls `GET https://<your-site>/api/cron/poll` every 10 minutes with the header `Authorization: Bearer <CRON_SECRET>`. Runs started this way share the site-wide cooldown, so extra calls are harmless.
 
 > **Secrets never live in the repo.** `data/` (your database, resume profile) and `.env*` are git-ignored.
-> GitHub's scheduled runs can start late under load — if you want the very fastest alerts, also run `npm run worker -- --loop` on your laptop; both write to the same database.
+> For the very fastest alerts you can also run `npm run worker -- --loop` on your laptop; both write to the same database.
 
 ### Free-tier budget (measured)
 
@@ -142,7 +148,7 @@ Keep it fresh with `npm run worker -- --loop` (polls every 5 min).
 |---|---|---|
 | Turso writes | 10 M / month | ~150 rows per run + a daily refresh ≈ **2.5 M / month** |
 | Turso reads | 500 M / month | ~1–5 k rows per run; heavy scans run every few hours |
-| GitHub Actions | unmetered (public repo) | ~288 runs / day, ~1 min each |
+| GitHub Actions | unmetered (public repo) | ~150 runs / day (cron-job.org every 10 min), ~4 min each |
 | Vercel Hobby | 1 M function invocations | a few thousand page views |
 | Twelve Data | 800 credits / day | ~390 (14 symbols, rotated every 30 min) |
 
@@ -165,5 +171,9 @@ src/
   data/           company registry, programs, cities, news feeds, watchlist
 tests/            vitest + recorded API fixtures
 ```
+
+## License
+
+[MIT](LICENSE). Data stays with its sources: job postings link back to the employer (or to Unstop / Himalayas, per their terms), and the satellite imagery is CC BY-NC-SA (non-commercial).
 
 <div align="center"><sub>Built for one student's job hunt. Speed from source is the whole point.</sub></div>

@@ -44,6 +44,16 @@ export function securityHeaders(h: Headers, csp: string, dev: boolean) {
 export async function middleware(req: NextRequest) {
   const dev = process.env.NODE_ENV !== "production";
 
+  // the dashboard moved from / to /dashboard (/ is the landing page): old shared links like /?job=… or
+  // /?country=IN still open the job / country panel
+  if (req.nextUrl.pathname === "/" && (req.nextUrl.searchParams.has("job") || req.nextUrl.searchParams.has("country"))) {
+    const to = req.nextUrl.clone();
+    to.pathname = "/dashboard";
+    const res = NextResponse.redirect(to, 308);
+    securityHeaders(res.headers, buildCsp("none", dev), dev);
+    return res;
+  }
+
   if (OWNER_ONLY.test(req.nextUrl.pathname) && !openDevMode() && !(await verifySession(req.cookies.get(OWNER_COOKIE)?.value))) {
     const to = req.nextUrl.clone();
     to.pathname = "/login";
