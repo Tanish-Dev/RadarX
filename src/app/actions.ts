@@ -267,7 +267,7 @@ export async function refreshNews(): Promise<Result & { fetched?: number; checke
     const rows = await checkNews({ minGapMs: owner ? 2 * 60_000 : 10 * 60_000 });
     const checkedAt = (await kvGet<number>("news_checked_at")) ?? Date.now();
     if (!rows) return { ok: true, message: "Already up to date", checkedAt };
-    refreshAll();
+    revalidateTag("news"); // only news reads changed — keep the cached job aggregates (each refill scans the jobs table)
     return { ok: true, fetched: rows.reduce((n, r) => n + r.added, 0), checkedAt };
   } catch (e) {
     return fail(e);

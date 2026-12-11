@@ -2,7 +2,7 @@
 import "server-only";
 import { COUNTRIES, countryByIso } from "../data/countries";
 import { MARKET_LANES, type MarketLane } from "../data/infra";
-import { db, kvGet } from "./db";
+import { NEWS_TS, db, kvGet } from "./db";
 import { findSurges, surgeTerms, type Headline, type Market, type Outage, type ServiceStatus, type Surge } from "./signals";
 import { ago, agoShort } from "./time";
 
@@ -90,7 +90,7 @@ export async function getSurges(): Promise<Surge[]> {
   if (surgeCache && now - surgeCache.at < 5 * 60_000) return surgeCache.surges;
   const c = await db();
   const r = await c.execute({
-    sql: `SELECT source, kind, title, url, COALESCE(published_at, first_seen_at) ts FROM news WHERE COALESCE(published_at, first_seen_at) >= ? ORDER BY ts DESC LIMIT 6000`,
+    sql: `SELECT source, kind, title, url, ${NEWS_TS} ts FROM news WHERE ${NEWS_TS} >= ? ORDER BY ts DESC LIMIT 6000`,
     args: [now - (7 * 24 + 6) * H],
   });
   const items: Headline[] = r.rows.map((x) => ({ source: String(x.source), kind: String(x.kind), title: String(x.title), url: String(x.url), ts: Number(x.ts) }));

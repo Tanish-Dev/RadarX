@@ -2,7 +2,7 @@
 import "server-only";
 import { cached } from "./cache";
 import { FEEDS, type NewsKind } from "../data/news";
-import { db, kvGet } from "./db";
+import { NEWS_TS, db, kvGet } from "./db";
 import { storyScore, topicLabel } from "./news";
 import { ago, agoShort } from "./time";
 
@@ -97,8 +97,8 @@ function toStories(rows: Row[], now: number): NewsItem[] {
 export async function loadStories(hours: number, now = Date.now()): Promise<NewsItem[]> {
   const c = await db();
   const r = await c.execute({
-    sql: `SELECT id, source, kind, title, url, summary, image, COALESCE(published_at, first_seen_at) AS ts, place, lat, lon, india, topics, points, cluster, coverage
-          FROM news WHERE COALESCE(published_at, first_seen_at) >= ? ORDER BY ts DESC LIMIT 3000`,
+    sql: `SELECT id, source, kind, title, url, summary, image, ${NEWS_TS} AS ts, place, lat, lon, india, topics, points, cluster, coverage
+          FROM news WHERE ${NEWS_TS} >= ? ORDER BY ts DESC LIMIT 3000`,
     args: [now - hours * H],
   });
   return toStories(r.rows as Row[], now);
@@ -182,8 +182,11 @@ async function getBriefingRaw() {
   };
 }
 
-export const getNews = cached("getNews", getNewsRaw);
+/** news reads carry their own tag: a news refresh revalidates "news" only, not the job aggregates */
+const NEWS_TAGS = ["db", "news"];
 
-export const getNewsPoints = cached("getNewsPoints", getNewsPointsRaw);
+export const getNews = cached("getNews", getNewsRaw, 600, NEWS_TAGS);
 
-export const getBriefing = cached("getBriefing", getBriefingRaw);
+export const getNewsPoints = cached("getNewsPoints", getNewsPointsRaw, 600, NEWS_TAGS);
+
+export const getBriefing = cached("getBriefing", getBriefingRaw, 600, NEWS_TAGS);

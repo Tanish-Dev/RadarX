@@ -2,6 +2,16 @@ import { createClient, type Client, type InStatement, type ResultSet } from "@li
 import { mkdirSync } from "node:fs";
 
 /**
+ * "When was this posted" for ranking/freshness: the source's posted date when known;
+ * else when we first saw it — except rows from a source's silent first import, which
+ * would otherwise all look brand new. Lives here so the v10 expression index is built from the exact same
+ * text the queries use (SQLite only uses an expression index when the expression matches).
+ */
+export const FRESH_TS = `(CASE WHEN posted_at IS NOT NULL THEN posted_at WHEN alert_status = 'seed' THEN NULL ELSE first_seen_at END)`;
+/** Effective story time (published, else first seen). Queries must use this exact text for the v10 index to apply. */
+export const NEWS_TS = `COALESCE(published_at, first_seen_at)`;
+
+/**
  * libSQL client. Local file `data/radar.db` in dev, Turso in prod — chosen by
  * DATABASE_URL (+ DATABASE_AUTH_TOKEN for Turso). Migrations run on first use.
  */
@@ -187,6 +197,15 @@ const MIGRATIONS: string[][] = [
       updated_at INTEGER NOT NULL
     )`,
     `CREATE INDEX IF NOT EXISTS hazards_ts ON hazards(ts)`,
+  ],
+  // v10 — Turso bills rows *scanned*: let the dashboard/market counts, the per-run news pruning and clustering,
+  // and the "last run" lookups read only the rows they need instead of whole tables
+  [
+    `CREATE INDEX IF NOT EXISTS jobs_tech_fresh ON jobs(is_tech, ${FRESH_TS})`,
+    `CREATE INDEX IF NOT EXISTS news_eff_ts ON news(${NEWS_TS})`,
+    `CREATE INDEX IF NOT EXISTS news_first_seen ON news(first_seen_at)`,
+    `CREATE INDEX IF NOT EXISTS runs_started ON runs(started_at)`,
+    `CREATE INDEX IF NOT EXISTS runs_finished ON runs(finished_at)`,
   ],
 ];
 
