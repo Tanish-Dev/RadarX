@@ -147,7 +147,7 @@ Turso + Vercel + GitHub Actions, ₹0.
 | Service | Free allowance | RadarX usage |
 |---|---|---|
 | Turso writes | 10 M / month | ~150 rows per run + a daily refresh ≈ **2.5 M / month** |
-| Turso reads | 500 M / month | ~1–5 k rows per run; heavy scans run every few hours |
+| Turso reads | 500 M / month | Billed on rows *scanned*, not returned: `RADAR_DB_STATS` only counts rows returned, so check `turso db inspect <db> --queries`. Dashboard counts use indexes (v10) and public reads are cached 10 min |
 | GitHub Actions | unmetered (public repo) | ~150 runs / day (cron-job.org every 10 min), ~4 min each |
 | Vercel Hobby | 1 M function invocations | a few thousand page views |
 | Twelve Data | 800 credits / day | ~390 (14 symbols, rotated every 30 min) |

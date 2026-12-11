@@ -4,7 +4,7 @@ import { geocode } from "../data/cities";
 import { AGGREGATE_SQL } from "../data/companies";
 import { PROGRAMS, type Program } from "../data/programs";
 import { programStatus, windowLabel, type StatusInfo } from "./programs";
-import { db, kvGet } from "./db";
+import { FRESH_TS, db, kvGet } from "./db";
 import { WITHIN_MS, type JobFilters } from "./filters";
 import { companyKey } from "./normalize";
 import { cached } from "./cache";
@@ -12,12 +12,8 @@ import { scoreJob, type Profile } from "./score";
 import { getProfile } from "./settings";
 import { ago, agoShort } from "./time";
 
-/**
- * "When was this posted" for ranking/freshness: the source's posted date when known;
- * else when we first saw it — except rows from a source's silent first import, which
- * would otherwise all look brand new.
- */
-export const FRESH_TS = `(CASE WHEN posted_at IS NOT NULL THEN posted_at WHEN alert_status = 'seed' THEN NULL ELSE first_seen_at END)`;
+/** Defined next to the schema so the jobs_tech_fresh index matches it exactly (see db.ts). */
+export { FRESH_TS } from "./db";
 
 export interface JobRow {
   id: string;

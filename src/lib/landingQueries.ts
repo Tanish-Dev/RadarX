@@ -1,4 +1,4 @@
-/** Live numbers + the newest roles for the public landing page (cached 60 s like every other public read). */
+/** Live numbers + the newest roles for the public landing page (cached 10 min like every other public read). */
 import "server-only";
 import { cached } from "./cache";
 import { db } from "./db";

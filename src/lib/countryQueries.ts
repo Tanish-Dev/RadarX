@@ -2,6 +2,7 @@
 import "server-only";
 import { CITIES, geocode } from "../data/cities";
 import { COUNTRIES, countryByIso, countryOfLocation, countryOfPoint, type Country } from "../data/countries";
+import { cached } from "./cache";
 import { db, kvGet } from "./db";
 import { hazardWeight, isUnrest, scoreOf, storyWeight, type Score, type Signals } from "./instability";
 import { loadStories, type NewsItem } from "./newsQueries";
@@ -48,7 +49,7 @@ function signalsAt(iso: string, stories: (NewsItem & { iso: string | null })[], 
 }
 
 /** Tech roles per country (memoised per distinct location string). */
-async function jobGeo() {
+async function jobGeoRaw() {
   const c = await db();
   const r = await c.execute(`SELECT location, company, level, COUNT(*) n FROM jobs WHERE active = 1 AND dismissed = 0 AND is_tech = 1 AND ${ONE_PER_ROLE} GROUP BY location, company, level`);
   const memo = new Map<string, string | null>();
@@ -60,10 +61,18 @@ async function jobGeo() {
   });
 }
 
+/**
+ * jobGeo scans every active tech posting (GROUP BY + a dedupe probe per row). It used to run on every World page
+ * render, before the snapshot cache below was checked — the biggest single drain on Turso's rows-read quota.
+ * Now it shares the public read cache (10 min; owner actions still revalidate it at once).
+ */
+const jobGeo = cached("jobGeo", jobGeoRaw);
+const SNAPSHOT_TTL_MS = 10 * 60_000;
+
 async function snapshot(): Promise<Snapshot & { geo: Awaited<ReturnType<typeof jobGeo>> }> {
   const now = Date.now();
   const geo = await jobGeo();
-  if (cache && now - cache.at < 60_000) return { ...cache, geo };
+  if (cache && now - cache.at < SNAPSHOT_TTL_MS) return { ...cache, geo };
   const [raw, hazards, first] = await Promise.all([loadStories(24 * 4, now), getHazards(24 * 5, 4.5), (await db()).execute(`SELECT MIN(first_seen_at) t FROM news`)]);
   const deltaOk = now - Number(first.rows[0]?.t ?? now) >= 60 * H;
   const stories = raw.map((s) => ({ ...s, iso: s.lat != null && s.lon != null ? countryOfPoint(s.lat, s.lon)?.iso ?? null : null }));

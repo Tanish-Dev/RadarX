@@ -1,7 +1,7 @@
 /** News watcher: poll public RSS/Atom feeds, place each headline on the map, group the same story across outlets. */
 import pLimit from "p-limit";
 import { FEEDS, isIndiaPlace, type Feed } from "../data/news";
-import { db, kvGet, kvSet } from "../lib/db";
+import { NEWS_TS, db, kvGet, kvSet } from "../lib/db";
 import { HttpError, USER_AGENT } from "../lib/http";
 import { clusterNews, locate, newsId, parseFeed, topicsFor, type FeedItem } from "../lib/news";
 
@@ -104,7 +104,7 @@ export async function checkNews(opts: { force?: boolean; minGapMs?: number } = {
     await relocateAll();
     await kvSet("news_geo_version", NEWS_GEO_VERSION);
   }
-  await c.execute({ sql: `DELETE FROM news WHERE COALESCE(published_at, first_seen_at) < ?`, args: [now - KEEP_DAYS * 24 * H] });
+  await c.execute({ sql: `DELETE FROM news WHERE ${NEWS_TS} < ?`, args: [now - KEEP_DAYS * 24 * H] });
   await recluster(now);
   await kvSet("news_status", Object.fromEntries(rows.map((r) => [r.id, { ok: r.ok, error: r.error ?? null, at: now }])));
   return rows;
@@ -131,7 +131,7 @@ export async function relocateAll() {
 export async function recluster(now = Date.now()) {
   const c = await db();
   const r = await c.execute({
-    sql: `SELECT id, source, kind, title, cluster, coverage, COALESCE(published_at, first_seen_at) AS ts FROM news WHERE COALESCE(published_at, first_seen_at) >= ?`,
+    sql: `SELECT id, source, kind, title, cluster, coverage, ${NEWS_TS} AS ts FROM news WHERE ${NEWS_TS} >= ?`,
     args: [now - 72 * H],
   });
   const items = r.rows.map((x) => ({ id: String(x.id), source: String(x.source), kind: String(x.kind) as Feed["kind"], title: String(x.title), ts: Number(x.ts) }));
